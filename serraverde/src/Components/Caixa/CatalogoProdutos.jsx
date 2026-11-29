@@ -1,17 +1,9 @@
 
-import { useState } from 'react'
-
-const produtos = [
-  { id: 1, nome: 'Cerveja', categoria: 'Bebidas', preco: 8 },
-  { id: 2, nome: 'Refrigerante', categoria: 'Bebidas', preco: 6 },
-  { id: 3, nome: 'Água', categoria: 'Bebidas', preco: 4 },
-  { id: 4, nome: 'Suco', categoria: 'Bebidas', preco: 7 },
-  { id: 5, nome: 'Porção', categoria: 'Alimentos', preco: 35 },
-  { id: 6, nome: 'Batata frita', categoria: 'Alimentos', preco: 25 },
-]
+import { useEffect, useState } from 'react'
+import { api } from '../../Services/api'
 
 const moeda = valor =>
-  Number(valor).toLocaleString('pt-BR', {
+  Number(valor || 0).toLocaleString('pt-BR', {
     style: 'currency',
     currency: 'BRL',
   })
@@ -19,6 +11,48 @@ const moeda = valor =>
 function CatalogoProdutos({ comandaSelecionada, onAdicionarProduto }) {
   const [busca, setBusca] = useState('')
   const [categoria, setCategoria] = useState('Todos')
+  const [produtos, setProdutos] = useState([])
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState('')
+
+  async function carregarProdutos() {
+    try {
+      setCarregando(true)
+      setErro('')
+
+      const resposta = await api.listarProdutos()
+
+      const lista = Array.isArray(resposta)
+        ? resposta
+        : resposta?.data || []
+
+      const produtosFormatados = lista
+        .filter(produto => produto.ativo !== false)
+        .map(produto => ({
+          ...produto,
+          id: produto.id,
+          nome: produto.nome,
+          categoria: produto.categoria || 'Outros',
+          preco: Number(produto.preco_venda ?? produto.preco ?? 0),
+        }))
+
+      setProdutos(produtosFormatados)
+    } catch (error) {
+      console.error('Erro ao carregar produtos:', error)
+      setErro(error.message || 'Não foi possível carregar os produtos.')
+    } finally {
+      setCarregando(false)
+    }
+  }
+
+  useEffect(() => {
+    carregarProdutos()
+  }, [])
+
+  const categorias = [
+    'Todos',
+    ...new Set(produtos.map(produto => produto.categoria)),
+  ]
 
   const produtosFiltrados = produtos.filter(produto => {
     const correspondeBusca = produto.nome
@@ -51,7 +85,7 @@ function CatalogoProdutos({ comandaSelecionada, onAdicionarProduto }) {
       />
 
       <div className="categorias">
-        {['Todos', 'Bebidas', 'Alimentos'].map(item => (
+        {categorias.map(item => (
           <button
             key={item}
             className={
@@ -66,7 +100,22 @@ function CatalogoProdutos({ comandaSelecionada, onAdicionarProduto }) {
 
       <div className="produtos-grid">
 
-        {produtosFiltrados.map(produto => (
+        {carregando && (
+          <p className="aviso-selecao">
+            Carregando produtos...
+          </p>
+        )}
+
+        {!carregando && erro && (
+          <div className="aviso-selecao">
+            <p>{erro}</p>
+            <button onClick={carregarProdutos}>
+              Tentar novamente
+            </button>
+          </div>
+        )}
+
+        {!carregando && !erro && produtosFiltrados.map(produto => (
           <button
             key={produto.id}
             className="produto-card"
@@ -75,7 +124,9 @@ function CatalogoProdutos({ comandaSelecionada, onAdicionarProduto }) {
           >
 
             <span className="produto-icone">
-              {produto.categoria === 'Bebidas' ? '🥤' : '🍟'}
+              {produto.categoria.toLowerCase().includes('bebida')
+                ? '🥤'
+                : '🍟'}
             </span>
 
             <strong>{produto.nome}</strong>
@@ -89,13 +140,13 @@ function CatalogoProdutos({ comandaSelecionada, onAdicionarProduto }) {
 
       </div>
 
-      {!comandaSelecionada && (
+      {!carregando && !erro && !comandaSelecionada && (
         <p className="aviso-selecao">
           Selecione ou abra uma comanda para lançar produtos.
         </p>
       )}
 
-      {produtosFiltrados.length === 0 && (
+      {!carregando && !erro && produtosFiltrados.length === 0 && (
         <p className="aviso-selecao">
           Nenhum produto encontrado.
         </p>

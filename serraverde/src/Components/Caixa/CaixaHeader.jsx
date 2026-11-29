@@ -1,5 +1,5 @@
 
-function CaixaHeader() {
+function CaixaHeader({ onFecharCaixa, fechandoCaixa = false }) {
   return (
     <header className="caixa-header">
       <div>
@@ -14,9 +14,20 @@ function CaixaHeader() {
         </p>
       </div>
 
-      <div className="caixa-status">
-        <span className="status-dot" />
-        Caixa em operação
+      <div className="caixa-header-acoes">
+        <div className="caixa-status">
+          <span className="status-dot" />
+          Caixa em operação
+        </div>
+
+        <button
+          type="button"
+          className="btn-fechar-caixa"
+          onClick={onFecharCaixa}
+          disabled={fechandoCaixa}
+        >
+          {fechandoCaixa ? 'Fechando...' : 'Fechar caixa'}
+        </button>
       </div>
     </header>
   )

@@ -7,6 +7,7 @@ function EstoqueModal({ produto, onSalvar, onFechar }) {
   const [quantidade, setQuantidade] = useState(produto?.quantidade ?? 0)
   const [minimo, setMinimo] = useState(produto?.minimo ?? 5)
   const [custo, setCusto] = useState(produto?.custo ?? '')
+  const [precoVenda, setPrecoVenda] = useState(produto?.preco_venda ?? '')
 
   function handleSubmit(e) {
     e.preventDefault()
@@ -19,6 +20,7 @@ function EstoqueModal({ produto, onSalvar, onFechar }) {
     const qtd = Number(quantidade)
     const qtdMinima = Number(minimo)
     const preco = Number(custo || 0)
+    const venda = Number(precoVenda || 0)
 
     if (
       !Number.isInteger(qtd) ||
@@ -26,7 +28,9 @@ function EstoqueModal({ produto, onSalvar, onFechar }) {
       qtd < 0 ||
       qtdMinima < 0 ||
       !Number.isFinite(preco) ||
-      preco < 0
+      preco < 0 ||
+      !Number.isFinite(venda) ||
+      venda < 0
     ) {
       alert('Confira os valores informados.')
       return
@@ -37,18 +41,17 @@ function EstoqueModal({ produto, onSalvar, onFechar }) {
       categoria,
       quantidade: qtd,
       minimo: qtdMinima,
-      custo: preco
+      custo: preco,
+      preco_venda: venda
     })
   }
 
   return (
     <div className="estoque-overlay" onClick={onFechar}>
-
       <div
         className="estoque-modal"
         onClick={e => e.stopPropagation()}
       >
-
         <div className="modal-header">
           <div>
             <h2>{produto ? 'Editar produto' : 'Novo produto'}</h2>
@@ -61,7 +64,6 @@ function EstoqueModal({ produto, onSalvar, onFechar }) {
         </div>
 
         <form onSubmit={handleSubmit}>
-
           <div className="campo-modal">
             <label>Nome do produto</label>
             <input
@@ -86,7 +88,6 @@ function EstoqueModal({ produto, onSalvar, onFechar }) {
           </div>
 
           <div className="modal-grid">
-
             <div className="campo-modal">
               <label>Quantidade inicial</label>
               <input
@@ -110,7 +111,6 @@ function EstoqueModal({ produto, onSalvar, onFechar }) {
                 required
               />
             </div>
-
           </div>
 
           <div className="campo-modal">
@@ -122,6 +122,18 @@ function EstoqueModal({ produto, onSalvar, onFechar }) {
               placeholder="0,00"
               value={custo}
               onChange={e => setCusto(e.target.value)}
+            />
+          </div>
+
+          <div className="campo-modal">
+            <label>Preço de venda (R$)</label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="0,00"
+              value={precoVenda}
+              onChange={e => setPrecoVenda(e.target.value)}
             />
           </div>
 
@@ -138,9 +150,7 @@ function EstoqueModal({ produto, onSalvar, onFechar }) {
               {produto ? 'Salvar alterações' : 'Cadastrar produto'}
             </button>
           </div>
-
         </form>
-
       </div>
     </div>
   )

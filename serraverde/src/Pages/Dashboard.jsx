@@ -1,179 +1,270 @@
 
-import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { useAuth } from './AuthContext.jsx'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+
+import { api } from '../Services/api.js'
+import Navbar from '../Components/Caixa/Navbar.jsx'
+
 import '../Css/Dashboard.css'
 
-const AVISOS = []
+// ==========================================
+// COMUNICADOS MANUAIS
+// Para adicionar um comunicado, basta inserir
+// um novo objeto neste array.
+// ==========================================
+
+const AVISOS = [
+  // Exemplo:
+  // {
+  //   id: 1,
+  //   titulo: 'Sistema atualizado!',
+  //   texto: 'O módulo de relatórios recebeu melhorias.',
+  //   data: '29/11/2026'
+  // }
+]
 
 function Dashboard() {
-  const [menuAberto, setMenuAberto] = useState(false)
+  const [produtos, setProdutos] = useState([])
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState('')
 
-  const menuRef = useRef(null)
-  const botaoRef = useRef(null)
-
-  const navigate = useNavigate()
-  const { sessao, sair } = useAuth()
+  // ==========================================
+  // CARREGAR PRODUTOS
+  // ==========================================
 
   useEffect(() => {
-    if (!menuAberto) return
+    async function carregarProdutos() {
+      try {
+        setCarregando(true)
+        setErro('')
 
-    function aoClicar(e) {
-      if (!menuRef.current?.contains(e.target)) {
-        setMenuAberto(false)
+        const resposta = await api.listarProdutos()
+
+        setProdutos(Array.isArray(resposta) ? resposta : [])
+      } catch (error) {
+        console.error('Erro ao carregar produtos:', error)
+        setErro('Não foi possível consultar os produtos do estoque.')
+      } finally {
+        setCarregando(false)
       }
     }
 
-    function aoTeclar(e) {
-      if (e.key === 'Escape') {
-        setMenuAberto(false)
-        botaoRef.current?.focus()
+    carregarProdutos()
+  }, [])
+
+  // ==========================================
+  // IDENTIFICAR ALERTAS DE ESTOQUE
+  // ==========================================
+
+  const alertasEstoque = produtos
+    .map((produto) => {
+      const quantidade = Number(
+        produto.quantidade ?? produto.estoque ?? produto.estoque_atual ?? 0
+      )
+
+      const minimo = Number(
+        produto.minimo ?? produto.estoque_minimo ?? 0
+      )
+
+      if (quantidade <= 0) {
+        return {
+          id: produto.id,
+          nome: produto.nome,
+          quantidade,
+          minimo,
+          tipo: 'critico',
+          titulo: 'Produto sem estoque',
+          mensagem: 'É necessário repor este produto.'
+        }
       }
-    }
 
-    document.addEventListener('mousedown', aoClicar)
-    document.addEventListener('keydown', aoTeclar)
+      if (quantidade <= minimo) {
+        return {
+          id: produto.id,
+          nome: produto.nome,
+          quantidade,
+          minimo,
+          tipo: 'atencao',
+          titulo: 'Estoque baixo',
+          mensagem: 'A quantidade disponível atingiu o limite mínimo.'
+        }
+      }
 
-    return () => {
-      document.removeEventListener('mousedown', aoClicar)
-      document.removeEventListener('keydown', aoTeclar)
-    }
-  }, [menuAberto])
+      return null
+    })
+    .filter(Boolean)
 
-  function handleSair() {
-    setMenuAberto(false)
-    sair()
-    navigate('/', { replace: true })
-  }
+  const produtosSemEstoque = alertasEstoque.filter(
+    (alerta) => alerta.tipo === 'critico'
+  ).length
+
+  const produtosEstoqueBaixo = alertasEstoque.filter(
+    (alerta) => alerta.tipo === 'atencao'
+  ).length
 
   return (
     <div className="dashboard">
 
-      <nav className="navbar" aria-label="Navegação principal">
-
-        <Link to="/dashboard" className="navbar-brand">
-          <div className="brand-logo" aria-hidden="true">PS</div>
-
-          <span className="navbar-nome">
-            Pesqueiro<span>System</span>
-          </span>
-        </Link>
-
-        <div className="navbar-links">
-          <NavLink to="/caixa">Caixa</NavLink>
-          <NavLink to="/estoque">Estoque</NavLink>
-        </div>
-
-        <div className="navbar-user" ref={menuRef}>
-
-          <button
-            ref={botaoRef}
-            type="button"
-            className="user-avatar"
-            aria-label="Menu do usuário"
-            aria-haspopup="true"
-            aria-expanded={menuAberto}
-            onClick={() => setMenuAberto(v => !v)}
-          >
-            <svg
-              width="23"
-              height="23"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-            </svg>
-          </button>
-
-          {menuAberto && (
-            <div className="user-menu">
-
-              <div className="user-menu-info">
-                <strong>{sessao?.nome}</strong>
-                <span>{sessao?.empresa}</span>
-              </div>
-
-              <div className="user-menu-divider" />
-
-              <button
-                type="button"
-                className="logout-button"
-                onClick={handleSair}
-              >
-                Sair do sistema
-              </button>
-
-            </div>
-          )}
-
-        </div>
-      </nav>
+      <Navbar />
 
       <main className="dashboard-content">
 
         <header className="welcome-header">
-          <h2>Quadro de avisos</h2>
-          <p>Bem-vindo ao painel de gestão do pesqueiro.</p>
+          <h2>Painel de gestão</h2>
+          <p>
+            Acompanhe os comunicados e fique atento às situações
+            importantes do pesqueiro.
+          </p>
         </header>
 
-        <section className="notice-board" aria-labelledby="avisos-titulo">
+        {/* ================================== */}
+        {/* RESUMO DE ALERTAS */}
+        {/* ================================== */}
+
+        <section className="dashboard-alert-summary">
+
+          <div className="alert-summary-card">
+            <div className="alert-summary-icon critico">
+              <span>!</span>
+            </div>
+
+            <div>
+              <strong>{carregando ? '—' : produtosSemEstoque}</strong>
+              <p>Produtos sem estoque</p>
+            </div>
+          </div>
+
+          <div className="alert-summary-card">
+            <div className="alert-summary-icon atencao">
+              <span>!</span>
+            </div>
+
+            <div>
+              <strong>{carregando ? '—' : produtosEstoqueBaixo}</strong>
+              <p>Produtos com estoque baixo</p>
+            </div>
+          </div>
+
+          <div className="alert-summary-card">
+            <div className="alert-summary-icon normal">
+              <span>✓</span>
+            </div>
+
+            <div>
+              <strong>
+                {carregando ? '—' : alertasEstoque.length === 0 ? 'Tudo certo' : 'Atenção'}
+              </strong>
+              <p>Situação do estoque</p>
+            </div>
+          </div>
+
+        </section>
+
+        {/* ================================== */}
+        {/* ALERTAS AUTOMÁTICOS */}
+        {/* ================================== */}
+
+        <section className="notice-board" aria-labelledby="alertas-titulo">
 
           <header className="notice-header">
             <div>
-              <h3 id="avisos-titulo">Avisos importantes</h3>
-              <p>Comunicados e informações internas</p>
+              <h3 id="alertas-titulo">Alertas do sistema</h3>
+              <p>Notificações automáticas do estoque</p>
             </div>
 
-            <span className="notice-label">Comunicados</span>
+            <span className="notice-label">
+              {alertasEstoque.length} alertas
+            </span>
           </header>
 
-          {AVISOS.length === 0 ? (
+          {carregando ? (
             <div className="notice-empty">
-
-              <div className="notice-icon" aria-hidden="true">
-                <svg
-                  width="30"
-                  height="30"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-                  <path d="M10 21h4" />
-                </svg>
+              <p>Consultando situação do estoque...</p>
+            </div>
+          ) : erro ? (
+            <div className="notice-empty">
+              <h4>Não foi possível carregar os alertas</h4>
+              <p>{erro}</p>
+            </div>
+          ) : alertasEstoque.length === 0 ? (
+            <div className="notice-empty">
+              <div className="notice-icon">
+                <span>✓</span>
               </div>
 
-              <h4>Nenhum aviso no momento</h4>
-              <p>Quando houver novos comunicados, eles aparecerão aqui.</p>
-
+              <h4>Nenhum alerta de estoque</h4>
+              <p>Todos os produtos estão com quantidades acima do mínimo.</p>
             </div>
           ) : (
             <ul className="notice-list">
-              {AVISOS.map((aviso) => (
-                <li key={aviso.id} className="notice-item">
-
-                  <div>
-                    <h4>{aviso.titulo}</h4>
-                    <p>{aviso.texto}</p>
+              {alertasEstoque.map((alerta) => (
+                <li
+                  key={alerta.id}
+                  className={`notice-item estoque-alerta ${alerta.tipo}`}
+                >
+                  <div className="alerta-indicador">
+                    {alerta.tipo === 'critico' ? '!' : '⚠'}
                   </div>
 
-                  <time>{aviso.data}</time>
+                  <div className="alerta-conteudo">
+                    <h4>{alerta.titulo}: {alerta.nome}</h4>
+                    <p>{alerta.mensagem}</p>
+                    <span>
+                      Disponível: {alerta.quantidade} | Mínimo: {alerta.minimo}
+                    </span>
+                  </div>
 
+                  <Link to="/estoque" className="alerta-link">
+                    Ver estoque
+                  </Link>
                 </li>
               ))}
             </ul>
           )}
 
         </section>
+
+        {/* ================================== */}
+        {/* COMUNICADOS MANUAIS */}
+        {/* ================================== */}
+
+        <section className="notice-board" aria-labelledby="avisos-titulo">
+
+          <header className="notice-header">
+            <div>
+              <h3 id="avisos-titulo">Comunicados</h3>
+              <p>Novidades, atualizações e informações internas</p>
+            </div>
+
+            <span className="notice-label">Informativos</span>
+          </header>
+
+          {AVISOS.length === 0 ? (
+            <div className="notice-empty">
+              <div className="notice-icon">
+                <span>i</span>
+              </div>
+
+              <h4>Nenhum comunicado no momento</h4>
+              <p>Quando houver novidades, elas aparecerão aqui.</p>
+            </div>
+          ) : (
+            <ul className="notice-list">
+              {AVISOS.map((aviso) => (
+                <li key={aviso.id} className="notice-item">
+                  <div>
+                    <h4>{aviso.titulo}</h4>
+                    <p>{aviso.texto}</p>
+                  </div>
+
+                  <time>{aviso.data}</time>
+                </li>
+              ))}
+            </ul>
+          )}
+
+        </section>
+
       </main>
     </div>
   )

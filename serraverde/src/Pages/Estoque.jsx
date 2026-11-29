@@ -1,5 +1,7 @@
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+
+import { api } from '../Services/api.js'
 
 import EstoqueResumo from '../Components/Estoque/EstoqueResumo'
 import EstoqueFiltros from '../Components/Estoque/EstoqueFiltros'
@@ -10,17 +12,12 @@ import EstoqueHistorico from '../Components/Estoque/EstoqueHistorico'
 import Navbar from '../Components/Caixa/Navbar'
 import '../Css/Estoque.css'
 
-const produtosIniciais = [
-  { id: 1, nome: 'Coca-Cola 2L', categoria: 'Bebidas', quantidade: 30, minimo: 10, custo: 8.50 },
-  { id: 2, nome: 'Cerveja Lata', categoria: 'Bebidas', quantidade: 5, minimo: 10, custo: 3.50 },
-  { id: 3, nome: 'Água Mineral', categoria: 'Bebidas', quantidade: 0, minimo: 10, custo: 1.50 },
-  { id: 4, nome: 'Porção de Batata', categoria: 'Porções', quantidade: 12, minimo: 5, custo: 12.00 },
-  { id: 5, nome: 'Suco Natural', categoria: 'Bebidas', quantidade: 18, minimo: 5, custo: 4.00 },
-]
-
 function Estoque() {
-  const [produtos, setProdutos] = useState(produtosIniciais)
+  const [produtos, setProdutos] = useState([])
   const [historico, setHistorico] = useState([])
+
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState('')
 
   const [busca, setBusca] = useState('')
   const [categoria, setCategoria] = useState('Todas')
@@ -31,6 +28,77 @@ function Estoque() {
 
   const [movimentacaoAberta, setMovimentacaoAberta] = useState(false)
   const [produtoMovimentado, setProdutoMovimentado] = useState(null)
+
+  async function carregarDados() {
+    try {
+      setErro('')
+
+      const [produtosResposta, historicoResposta] = await Promise.all([
+        api.listarProdutos(),
+        api.listarMovimentacoes()
+      ])
+
+      const listaProdutos = Array.isArray(produtosResposta)
+        ? produtosResposta
+        : []
+
+      const listaHistorico = Array.isArray(historicoResposta)
+        ? historicoResposta
+        : []
+
+      const produtosFormatados = listaProdutos.map(produto => ({
+        ...produto,
+        id: Number(produto.id),
+        quantidade: Number(produto.quantidade || 0),
+        minimo: Number(produto.minimo ?? produto.estoque_minimo ?? 0),
+        custo: Number(produto.custo || 0),
+        preco_venda: Number(produto.preco_venda || 0)
+      }))
+
+      setProdutos(produtosFormatados)
+
+      const nomesProdutos = new Map(
+        produtosFormatados.map(produto => [
+          Number(produto.id),
+          produto.nome
+        ])
+      )
+
+      const historicoFormatado = listaHistorico.map(item => {
+        const tipoOriginal = item.tipo || ''
+
+        let tipo = tipoOriginal
+
+        if (tipoOriginal.toLowerCase() === 'saida') {
+          tipo = 'Saída'
+        }
+
+        return {
+          id: item.id,
+          produto:
+            nomesProdutos.get(Number(item.produto_id)) ||
+            `Produto #${item.produto_id}`,
+          tipo,
+          quantidade: Number(item.quantidade || 0),
+          motivo: item.motivo || '',
+          data: item.criado_em
+            ? new Date(item.criado_em).toLocaleString('pt-BR')
+            : ''
+        }
+      })
+
+      setHistorico(historicoFormatado)
+    } catch (error) {
+      console.error('Erro ao carregar estoque:', error)
+      setErro(error.message || 'Não foi possível carregar o estoque.')
+    } finally {
+      setCarregando(false)
+    }
+  }
+
+  useEffect(() => {
+    carregarDados()
+  }, [])
 
   const produtosFiltrados = useMemo(() => {
     return produtos.filter(produto => {
@@ -55,58 +123,36 @@ function Estoque() {
     })
   }, [produtos, busca, categoria, status])
 
-  function registrarHistorico(produto, tipo, quantidade, motivo) {
-    const registro = {
-      id: Date.now(),
-      produto: produto.nome,
-      tipo,
-      quantidade,
-      motivo,
-      data: new Date().toLocaleString('pt-BR')
+  async function salvarProduto(dados) {
+    const dadosApi = {
+      nome: dados.nome,
+      categoria: dados.categoria,
+      quantidade: Number(dados.quantidade),
+      minimo: Number(dados.minimo),
+      custo: Number(dados.custo),
+      preco_venda: Number(dados.preco_venda)
     }
 
-    setHistorico(prev => [registro, ...prev])
-  }
-
-  function salvarProduto(dados) {
-    if (produtoEditando) {
-      setProdutos(prev =>
-        prev.map(produto =>
-          produto.id === produtoEditando.id
-            ? { ...produto, ...dados }
-            : produto
-        )
-      )
-
-      registrarHistorico(
-        { ...produtoEditando, ...dados },
-        'Edição',
-        0,
-        'Dados do produto atualizados'
-      )
-    } else {
-      const novoProduto = {
-        ...dados,
-        id: Date.now()
+    try {
+      if (produtoEditando) {
+        await api.atualizarProduto(produtoEditando.id, dadosApi)
+        alert('Produto atualizado com sucesso!')
+      } else {
+        await api.criarProduto(dadosApi)
+        alert('Produto cadastrado com sucesso!')
       }
 
-      setProdutos(prev => [...prev, novoProduto])
+      setModalAberto(false)
+      setProdutoEditando(null)
 
-      if (novoProduto.quantidade > 0) {
-        registrarHistorico(
-          novoProduto,
-          'Entrada',
-          novoProduto.quantidade,
-          'Cadastro inicial do produto'
-        )
-      }
+      await carregarDados()
+    } catch (error) {
+      console.error('Erro ao salvar produto:', error)
+      alert(error.message || 'Não foi possível salvar o produto.')
     }
-
-    setModalAberto(false)
-    setProdutoEditando(null)
   }
 
-  function excluirProduto(id) {
+  async function excluirProduto(id) {
     const produto = produtos.find(item => item.id === id)
 
     if (!produto) return
@@ -117,14 +163,15 @@ function Estoque() {
 
     if (!confirmar) return
 
-    setProdutos(prev => prev.filter(item => item.id !== id))
+    try {
+      await api.excluirProduto(id)
 
-    registrarHistorico(
-      produto,
-      'Exclusão',
-      0,
-      'Produto excluído do estoque'
-    )
+      alert('Produto removido do estoque.')
+      await carregarDados()
+    } catch (error) {
+      console.error('Erro ao excluir produto:', error)
+      alert(error.message || 'Não foi possível excluir o produto.')
+    }
   }
 
   function abrirEdicao(produto) {
@@ -142,12 +189,8 @@ function Estoque() {
     setMovimentacaoAberta(true)
   }
 
-  function salvarMovimentacao(dados) {
-    const produto = produtos.find(
-      item => item.id === produtoMovimentado.id
-    )
-
-    if (!produto) return
+  async function salvarMovimentacao(dados) {
+    if (!produtoMovimentado) return
 
     const quantidade = Number(dados.quantidade)
 
@@ -156,119 +199,130 @@ function Estoque() {
       return
     }
 
-    if (dados.tipo === 'Saída' && quantidade > produto.quantidade) {
+    if (
+      dados.tipo === 'Saída' &&
+      quantidade > produtoMovimentado.quantidade
+    ) {
       alert('Não existe quantidade suficiente no estoque.')
       return
     }
 
-    setProdutos(prev =>
-      prev.map(item => {
-        if (item.id !== produto.id) return item
+    if (!dados.motivo.trim()) {
+      alert('Informe o motivo da movimentação.')
+      return
+    }
 
-        return {
-          ...item,
-          quantidade:
-            dados.tipo === 'Entrada'
-              ? item.quantidade + quantidade
-              : item.quantidade - quantidade
-        }
+    try {
+      await api.criarMovimentacao(produtoMovimentado.id, {
+        tipo: dados.tipo,
+        quantidade,
+        motivo: dados.motivo.trim()
       })
-    )
 
-    registrarHistorico(
-      produto,
-      dados.tipo,
-      quantidade,
-      dados.motivo
-    )
+      alert('Movimentação registrada com sucesso!')
 
-    setMovimentacaoAberta(false)
-    setProdutoMovimentado(null)
+      setMovimentacaoAberta(false)
+      setProdutoMovimentado(null)
+
+      await carregarDados()
+    } catch (error) {
+      console.error('Erro ao movimentar estoque:', error)
+      alert(error.message || 'Não foi possível registrar a movimentação.')
+    }
   }
 
   return (
     <div>
+      <Navbar />
 
-   
-    <Navbar/>
-    <div className="estoque-page">
-
-
-
-      <main className="estoque-container">
-
-        <header className="estoque-header">
-          <div>
-            <span className="estoque-subtitulo">GESTÃO DO PESQUEIRO</span>
-            <h1>Estoque</h1>
-            <p>Controle seus produtos, entradas e saídas.</p>
-          </div>
-
-          <button
-            className="btn-novo-produto"
-            onClick={abrirNovoProduto}
-          >
-            + Novo produto
-          </button>
-        </header>
-
-        <EstoqueResumo produtos={produtos} />
-
-        <section className="estoque-section">
-
-          <div className="estoque-section-header">
+      <div className="estoque-page">
+        <main className="estoque-container">
+          <header className="estoque-header">
             <div>
-              <h2>Produtos cadastrados</h2>
-              <p>Gerencie os produtos disponíveis no estabelecimento.</p>
+              <span className="estoque-subtitulo">
+                GESTÃO DO PESQUEIRO
+              </span>
+              <h1>Estoque</h1>
+              <p>Controle seus produtos, entradas e saídas.</p>
             </div>
-          </div>
 
-          <EstoqueFiltros
-            busca={busca}
-            setBusca={setBusca}
-            categoria={categoria}
-            setCategoria={setCategoria}
-            status={status}
-            setStatus={setStatus}
+            <button
+              className="btn-novo-produto"
+              onClick={abrirNovoProduto}
+              disabled={carregando}
+            >
+              + Novo produto
+            </button>
+          </header>
+
+          {carregando ? (
+            <p>Carregando estoque...</p>
+          ) : erro ? (
+            <div>
+              <p>{erro}</p>
+              <button onClick={carregarDados}>
+                Tentar novamente
+              </button>
+            </div>
+          ) : (
+            <>
+              <EstoqueResumo produtos={produtos} />
+
+              <section className="estoque-section">
+                <div className="estoque-section-header">
+                  <div>
+                    <h2>Produtos cadastrados</h2>
+                    <p>
+                      Gerencie os produtos disponíveis no estabelecimento.
+                    </p>
+                  </div>
+                </div>
+
+                <EstoqueFiltros
+                  busca={busca}
+                  setBusca={setBusca}
+                  categoria={categoria}
+                  setCategoria={setCategoria}
+                  status={status}
+                  setStatus={setStatus}
+                />
+
+                <EstoqueTabela
+                  produtos={produtosFiltrados}
+                  onEditar={abrirEdicao}
+                  onExcluir={excluirProduto}
+                  onMovimentar={abrirMovimentacao}
+                />
+              </section>
+
+              <EstoqueHistorico historico={historico} />
+            </>
+          )}
+        </main>
+
+        {modalAberto && (
+          <EstoqueModal
+            produto={produtoEditando}
+            onSalvar={salvarProduto}
+            onFechar={() => {
+              setModalAberto(false)
+              setProdutoEditando(null)
+            }}
           />
+        )}
 
-          <EstoqueTabela
-            produtos={produtosFiltrados}
-            onEditar={abrirEdicao}
-            onExcluir={excluirProduto}
-            onMovimentar={abrirMovimentacao}
+        {movimentacaoAberta && produtoMovimentado && (
+          <EstoqueMovimentacao
+            produto={produtoMovimentado}
+            onSalvar={salvarMovimentacao}
+            onFechar={() => {
+              setMovimentacaoAberta(false)
+              setProdutoMovimentado(null)
+            }}
           />
-
-        </section>
-
-        <EstoqueHistorico historico={historico} />
-
-      </main>
-
-      {modalAberto && (
-        <EstoqueModal
-          produto={produtoEditando}
-          onSalvar={salvarProduto}
-          onFechar={() => {
-            setModalAberto(false)
-            setProdutoEditando(null)
-          }}
-        />
-      )}
-
-      {movimentacaoAberta && produtoMovimentado && (
-        <EstoqueMovimentacao
-          produto={produtoMovimentado}
-          onSalvar={salvarMovimentacao}
-          onFechar={() => {
-            setMovimentacaoAberta(false)
-            setProdutoMovimentado(null)
-          }}
-        />
-      )}
-
+        )}
+      </div>
     </div>
-     </div>
   )
 }
 

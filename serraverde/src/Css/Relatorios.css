@@ -1,0 +1,532 @@
+
+/* ========================================
+   RELATÓRIOS - PESQUEIROSYSTEM
+======================================== */
+
+.relatorios-page {
+  min-height: calc(100vh - 76px);
+  padding: 40px 5%;
+  background: #f5f8f7;
+  color: #1e293b;
+  box-sizing: border-box;
+}
+
+/* ========================================
+   CABEÇALHO
+======================================== */
+
+.relatorios-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.relatorios-eyebrow {
+  display: inline-block;
+  color: #07845c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.relatorios-header h1 {
+  margin: 9px 0;
+  color: #143b2d;
+  font-size: 32px;
+  font-weight: 850;
+  letter-spacing: -1px;
+}
+
+.relatorios-header p {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ========================================
+   FILTROS
+======================================== */
+
+.relatorios-filtros {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 22px;
+  margin-bottom: 20px;
+  background: #fff;
+  border: 1px solid #e4ebe7;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(20, 59, 45, 0.035);
+}
+
+.filtro-data {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filtro-data label {
+  color: #475569;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.filtro-data input {
+  min-width: 190px;
+  height: 43px;
+  padding: 0 13px;
+  border: 1px solid #dce6e0;
+  border-radius: 10px;
+  background: #fbfdfc;
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  box-sizing: border-box;
+}
+
+.filtro-data input:hover {
+  border-color: #a9cbbb;
+}
+
+.filtro-data input:focus {
+  border-color: #0b9568;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(11, 149, 104, 0.11);
+}
+
+.relatorios-filtros button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 155px;
+  height: 43px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 10px;
+  background: #087b56;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.relatorios-filtros button:hover:not(:disabled) {
+  background: #066344;
+  box-shadow: 0 5px 12px rgba(8, 123, 86, 0.17);
+  transform: translateY(-1px);
+}
+
+.relatorios-filtros button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.relatorios-filtros button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   IDENTIFICAÇÃO DO PERÍODO
+======================================== */
+
+.relatorio-periodo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 15px 18px;
+  margin-bottom: 20px;
+  background: #edf7f2;
+  border: 1px solid #d6ebdf;
+  border-radius: 12px;
+}
+
+.relatorio-periodo span {
+  color: #176346;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.relatorio-periodo small {
+  color: #648575;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ========================================
+   CARDS FINANCEIROS
+======================================== */
+
+.relatorios-resumo {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.relatorio-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+  min-height: 125px;
+  padding: 22px 20px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e5ece8;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px rgba(15, 50, 35, 0.035);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.relatorio-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(15, 50, 35, 0.07);
+}
+
+.relatorio-card::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: #0b9568;
+  content: '';
+}
+
+.relatorio-card span {
+  color: #718096;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.relatorio-card strong {
+  color: #173d2f;
+  font-size: clamp(17px, 1.5vw, 23px);
+  font-weight: 850;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+
+.relatorio-card small {
+  margin-top: auto;
+  color: #9aa8a0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* ========================================
+   BLOCOS DE CONTEÚDO
+======================================== */
+
+.relatorios-bloco {
+  padding: 25px;
+  margin-bottom: 22px;
+  background: #fff;
+  border: 1px solid #e5ece8;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(15, 50, 35, 0.025);
+}
+
+.relatorios-bloco-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 23px;
+}
+
+.relatorios-bloco-header h2 {
+  margin: 0 0 7px;
+  color: #203c30;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+.relatorios-bloco-header p {
+  margin: 0;
+  color: #94a39a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ========================================
+   FORMAS DE PAGAMENTO
+======================================== */
+
+.pagamentos-lista {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.pagamento-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px;
+  background: #f8fbf9;
+  border: 1px solid #edf2ee;
+  border-radius: 12px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.pagamento-item:hover {
+  background: #f0f8f3;
+  border-color: #d5e9dc;
+}
+
+.pagamento-item span {
+  color: #647568;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pagamento-item strong {
+  color: #087b56;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.pagamentos-lista > p {
+  grid-column: 1 / -1;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* ========================================
+   TABELA DE PRODUTOS
+======================================== */
+
+.relatorios-tabela-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #edf1ee;
+  border-radius: 11px;
+}
+
+.relatorios-tabela {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  white-space: nowrap;
+}
+
+.relatorios-tabela th {
+  padding: 15px 16px;
+  background: #f5f9f6;
+  color: #647568;
+  font-size: 10px;
+  font-weight: 850;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.relatorios-tabela td {
+  padding: 16px;
+  border-bottom: 1px solid #edf1ee;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.relatorios-tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.relatorios-tabela td:first-child {
+  color: #234536;
+  font-weight: 750;
+}
+
+.relatorios-tabela tbody tr {
+  transition: background 0.15s;
+}
+
+.relatorios-tabela tbody tr:hover {
+  background: #f8fbf9;
+}
+
+/* ========================================
+   AVISOS E ESTADOS
+======================================== */
+
+.relatorio-erro,
+.relatorio-aviso,
+.relatorio-vazio {
+  padding: 17px 20px;
+  margin-bottom: 22px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.relatorio-erro {
+  background: #fff3f3;
+  border: 1px solid #f5cece;
+  color: #b42335;
+}
+
+.relatorio-aviso {
+  background: #fff9e9;
+  border: 1px solid #f4dfaa;
+  color: #8b6419;
+}
+
+.relatorio-vazio {
+  padding: 35px 20px;
+  background: #fff;
+  border: 1px dashed #cbd8cf;
+  color: #718096;
+  text-align: center;
+}
+
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
+
+@media (max-width: 1200px) {
+  .relatorios-resumo {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pagamentos-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .relatorios-page {
+    padding: 30px 4%;
+  }
+
+  .relatorios-resumo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .relatorios-filtros {
+    gap: 14px;
+  }
+
+  .filtro-data {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .filtro-data input {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .relatorios-page {
+    padding: 25px 15px;
+  }
+
+  .relatorios-header {
+    margin-bottom: 24px;
+  }
+
+  .relatorios-header h1 {
+    font-size: 27px;
+  }
+
+  .relatorios-header p {
+    max-width: 340px;
+    font-size: 13px;
+  }
+
+  .relatorios-filtros {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 17px;
+    gap: 14px;
+  }
+
+  .filtro-data {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .filtro-data input {
+    width: 100%;
+  }
+
+  .relatorios-filtros button {
+    width: 100%;
+  }
+
+  .relatorios-resumo {
+    gap: 10px;
+  }
+
+  .relatorio-card {
+    min-height: 110px;
+    padding: 16px 14px;
+    gap: 9px;
+  }
+
+  .relatorio-card strong {
+    font-size: 18px;
+  }
+
+  .relatorio-card span {
+    font-size: 11px;
+  }
+
+  .relatorio-card small {
+    font-size: 10px;
+  }
+
+  .relatorios-bloco {
+    padding: 18px 14px;
+    margin-bottom: 17px;
+  }
+
+  .relatorios-bloco-header {
+    margin-bottom: 17px;
+  }
+
+  .relatorios-bloco-header h2 {
+    font-size: 16px;
+  }
+
+  .pagamentos-lista {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .pagamento-item {
+    padding: 15px;
+  }
+
+  .relatorios-tabela th,
+  .relatorios-tabela td {
+    padding: 13px 12px;
+  }
+
+  .relatorio-periodo {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .relatorios-resumo {
+    grid-template-columns: 1fr;
+  }
+
+  .relatorio-card {
+    min-height: auto;
+  }
+}
