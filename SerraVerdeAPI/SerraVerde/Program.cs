@@ -14,12 +14,24 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddHttpClient<SupabaseRestService>();
 
 // CORS para o React
+var frontendUrl = builder.Configuration["FRONTEND_URL"];
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
     {
+        var origins = new List<string>
+        {
+            "http://localhost:5173"
+        };
+
+        if (!string.IsNullOrWhiteSpace(frontendUrl))
+        {
+            origins.Add(frontendUrl);
+        }
+
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins(origins.ToArray())
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -32,8 +44,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
-app.UseHttpsRedirection();
 
 app.UseCors("Frontend");
 

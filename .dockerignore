@@ -1,0 +1,10 @@
+.git
+.gitignore
+**/.vs/
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.idea/
+serraverde/
+*.zip
