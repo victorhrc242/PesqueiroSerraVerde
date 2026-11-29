@@ -4,8 +4,8 @@ import { createContext, useContext, useMemo, useState } from 'react'
 const CHAVE_SESSAO = 'pesqueiro:sessao'
 // SerraVerde2026
 async function autenticar(usuario, senha) {
-  const usuarioOk = import.meta.env.VITE_USUARIO ?? 's'
-  const senhaOk = import.meta.env.VITE_SENHA ?? 's'
+  const usuarioOk = import.meta.env.VITE_USUARIO ?? 'SerraVerde'
+  const senhaOk = import.meta.env.VITE_SENHA ?? 'SerraVerde2026'
 
   if (usuario === usuarioOk && senha === senhaOk) {
     return {
