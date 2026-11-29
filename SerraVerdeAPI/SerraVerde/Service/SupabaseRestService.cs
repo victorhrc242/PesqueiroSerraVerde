@@ -405,4 +405,10 @@ public class SupabaseRestService
             $"&order=finalizada_em.desc"
         );
     }
+    public async Task<HttpResponseMessage> DiagnosticarAcessoAsync()
+{
+    return await _httpClient.GetAsync(
+        "rpc/diagnosticar_acesso"
+    );
+}
 }

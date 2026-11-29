@@ -21,7 +21,6 @@ public class BancoController : ControllerBase
         try
         {
             var resposta = await _supabase.ConsultarProdutosAsync();
-
             var conteudo = await resposta.Content.ReadAsStringAsync();
 
             return StatusCode(
@@ -47,6 +46,33 @@ public class BancoController : ControllerBase
             {
                 sucesso = false,
                 mensagem = "Não foi possível acessar o Supabase.",
+                erro = ex.Message
+            });
+        }
+    }
+
+    [HttpGet("diagnostico")]
+    public async Task<IActionResult> DiagnosticarAcesso()
+    {
+        try
+        {
+            var resposta = await _supabase.DiagnosticarAcessoAsync();
+            var conteudo = await resposta.Content.ReadAsStringAsync();
+
+            return StatusCode(
+                (int)resposta.StatusCode,
+                new
+                {
+                    sucesso = resposta.IsSuccessStatusCode,
+                    resultado = conteudo
+                }
+            );
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new
+            {
+                sucesso = false,
                 erro = ex.Message
             });
         }
