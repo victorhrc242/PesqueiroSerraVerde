@@ -22,7 +22,7 @@ builder.Services.AddCors(options =>
     {
         var origins = new List<string>
         {
-            "http://localhost:5173"
+            "https://pesqueiro-serra-verde.vercel.app"
         };
 
         if (!string.IsNullOrWhiteSpace(frontendUrl))
