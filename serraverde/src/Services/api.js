@@ -1,6 +1,6 @@
 
 const API_URL = (
-  import.meta.env.VITE_API_URL || 'https://localhost:7253'
+  import.meta.env.VITE_API_URL || 'https://serraverde-api.onrender.com'
 ).replace(/\/+$/, '')
 
 async function requisicao(endpoint, opcoes = {}) {
