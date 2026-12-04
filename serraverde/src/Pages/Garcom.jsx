@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from './AuthContext.jsx'
 import { api } from '../Services/api.js'
 import '../Css/Garcom.css'
@@ -23,6 +23,9 @@ function Garcom() {
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
   const [mensagem, setMensagem] = useState('')
+
+  // Controla as consultas automáticas para evitar sobreposição.
+  const atualizacaoEmAndamento = useRef(false)
 
   function mapearComanda(comanda) {
     return {
@@ -98,9 +101,46 @@ function Garcom() {
     }
   }
 
+  // Carregamento inicial.
   useEffect(() => {
     carregarDados()
   }, [])
+
+  // Atualização automática das comandas a cada 3 segundos.
+  useEffect(() => {
+    if (!caixa?.id || salvando) return
+
+    let ativo = true
+
+    async function atualizarComandasAutomaticamente() {
+      if (!ativo || atualizacaoEmAndamento.current) return
+
+      atualizacaoEmAndamento.current = true
+
+      try {
+        const resposta = await api.listarComandas(caixa.id)
+
+        if (!ativo) return
+
+        const lista = Array.isArray(resposta) ? resposta : []
+
+        setComandas(lista.map(mapearComanda))
+      } catch (error) {
+        console.error('Erro ao atualizar comandas:', error)
+      } finally {
+        atualizacaoEmAndamento.current = false
+      }
+    }
+
+    const intervalo = setInterval(() => {
+      atualizarComandasAutomaticamente()
+    }, 3000)
+
+    return () => {
+      ativo = false
+      clearInterval(intervalo)
+    }
+  }, [caixa?.id, salvando])
 
   const comandasAbertas = comandas.filter(
     comanda => comanda.status === 'aberta'

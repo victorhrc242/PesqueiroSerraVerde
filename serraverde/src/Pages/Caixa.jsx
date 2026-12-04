@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { api } from '../Services/api.js'
 
@@ -36,6 +36,9 @@ function Caixa() {
 
   const [valorInicial, setValorInicial] = useState('')
   const [valorFinal, setValorFinal] = useState('')
+
+  // Evita consultas automáticas simultâneas
+  const atualizacaoEmAndamento = useRef(false)
 
   function mapearComanda(comanda) {
     return {
@@ -96,6 +99,7 @@ function Caixa() {
     setVendas(lista.map(mapearVenda))
   }
 
+  // Carregamento inicial
   useEffect(() => {
     async function carregarDados() {
       try {
@@ -133,6 +137,41 @@ function Caixa() {
 
     carregarDados()
   }, [])
+
+  // Atualização automática das comandas a cada 3 segundos
+  useEffect(() => {
+    if (!caixa?.id) return
+
+    let ativo = true
+
+    async function atualizarComandas() {
+      if (
+        !ativo ||
+        atualizacaoEmAndamento.current
+      ) {
+        return
+      }
+
+      atualizacaoEmAndamento.current = true
+
+      try {
+        await carregarComandas(caixa.id)
+      } catch (error) {
+        console.error('Erro ao atualizar comandas:', error)
+      } finally {
+        atualizacaoEmAndamento.current = false
+      }
+    }
+
+    const intervalo = setInterval(() => {
+      atualizarComandas()
+    }, 3000)
+
+    return () => {
+      ativo = false
+      clearInterval(intervalo)
+    }
+  }, [caixa?.id])
 
   async function abrirCaixa() {
     const valor = Number(valorInicial.replace(',', '.'))
