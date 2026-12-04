@@ -2,24 +2,63 @@
 import { createContext, useContext, useMemo, useState } from 'react'
 
 const CHAVE_SESSAO = 'pesqueiro:sessao'
-// SerraVerde2026
-async function autenticar(usuario, senha) {
-  const usuarioOk = import.meta.env.VITE_USUARIO ?? 'SerraVerde'
-  const senhaOk = import.meta.env.VITE_SENHA ?? 'SerraVerde2026'
 
-  if (usuario === usuarioOk && senha === senhaOk) {
-    return {
-      nome: 'Administrador',
-      empresa: 'Pesqueiro Serra Verde'
-    }
+const USUARIOS = [
+  {
+    usuario: import.meta.env.VITE_USUARIO ?? 'SerraVerde',
+    senha: import.meta.env.VITE_SENHA ?? 'SerraVerde2026',
+    nome: 'Administrador',
+    perfil: 'caixa',
+    prefixo: 'CX-'
+  },
+  {
+    usuario: 'GR-1',
+    senha: '123456',
+    nome: 'Garçom 1',
+    perfil: 'garcom',
+    prefixo: 'GR-'
+  },
+  {
+    usuario: 'GR-2',
+    senha: '654321',
+    nome: 'Garçom 2',
+    perfil: 'garcom',
+    prefixo: 'GR-'
   }
+]
 
-  return null
+async function autenticar(usuario, senha) {
+  const encontrado = USUARIOS.find(
+    u => u.usuario === usuario && u.senha && u.senha === senha
+  )
+
+  if (!encontrado) return null
+
+  return {
+    usuario: encontrado.usuario,
+    nome: encontrado.nome,
+    empresa: 'Pesqueiro Serra Verde',
+    perfil: encontrado.perfil,
+    prefixo: encontrado.prefixo
+  }
 }
 
 function lerSessao() {
   try {
-    return JSON.parse(sessionStorage.getItem(CHAVE_SESSAO))
+    const dados = JSON.parse(sessionStorage.getItem(CHAVE_SESSAO))
+
+    if (!dados) return null
+
+    // Compatibilidade com sessões antigas do administrador
+    if (!dados.perfil) {
+      return {
+        ...dados,
+        perfil: 'caixa',
+        prefixo: 'CX-'
+      }
+    }
+
+    return dados
   } catch {
     return null
   }

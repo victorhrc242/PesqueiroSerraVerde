@@ -2,7 +2,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext.jsx'
 
-function RotaProtegida() {
+function RotaProtegida({ perfilPermitido }) {
   const { sessao } = useAuth()
   const location = useLocation()
 
@@ -12,6 +12,18 @@ function RotaProtegida() {
         to="/"
         replace
         state={{ from: location.pathname }}
+      />
+    )
+  }
+
+  if (
+    perfilPermitido &&
+    sessao.perfil !== perfilPermitido
+  ) {
+    return (
+      <Navigate
+        to={sessao.perfil === 'garcom' ? '/garcom' : '/dashboard'}
+        replace
       />
     )
   }

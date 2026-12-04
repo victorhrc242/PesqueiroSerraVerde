@@ -1,0 +1,565 @@
+
+/* ========================================
+   GARÇOM - MOBILE FIRST
+======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+.garcom-container {
+  width: 100%;
+  min-height: 100vh;
+  padding: 16px;
+  background: #f4f6f3;
+  color: #26352b;
+  font-family: Arial, sans-serif;
+}
+
+/* CABEÇALHO */
+
+.garcom-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 18px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.garcom-marca {
+  color: #39734b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.garcom-header h1 {
+  margin: 5px 0;
+  font-size: 21px;
+}
+
+.garcom-header p {
+  margin: 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.garcom-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  border-radius: 20px;
+  background: #eaf6ed;
+  color: #28733c;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.garcom-status span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #36a852;
+}
+
+.garcom-status .status-fechado {
+  background: #dc5555;
+}
+
+/* AVISOS */
+
+.garcom-aviso {
+  margin-bottom: 15px;
+  padding: 13px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.garcom-aviso.erro {
+  color: #a52d2d;
+  background: #fdeaea;
+}
+
+.garcom-aviso.sucesso {
+  color: #246b37;
+  background: #e4f5e8;
+}
+
+/* ESTADOS */
+
+.garcom-estado,
+.garcom-sem-caixa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 65vh;
+  padding: 25px;
+  text-align: center;
+}
+
+.garcom-sem-caixa {
+  background: #fff;
+  border-radius: 14px;
+}
+
+.garcom-sem-caixa > span {
+  font-size: 45px;
+}
+
+.garcom-sem-caixa h2 {
+  margin-bottom: 5px;
+}
+
+.garcom-sem-caixa p {
+  color: #777;
+  line-height: 1.5;
+}
+
+.garcom-sem-caixa button,
+.garcom-estado button {
+  min-height: 45px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 9px;
+  background: #39734b;
+  color: white;
+  font-weight: 700;
+}
+
+/* NOVA COMANDA */
+
+.garcom-nova-comanda {
+  margin-bottom: 20px;
+  padding: 17px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.garcom-nova-comanda h2 {
+  margin: 0 0 5px;
+  font-size: 17px;
+}
+
+.garcom-nova-comanda p {
+  margin: 0 0 14px;
+  color: #888;
+  font-size: 13px;
+}
+
+.garcom-campo-comanda {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.garcom-campo-comanda input,
+.garcom-busca {
+  width: 100%;
+  min-height: 47px;
+  padding: 0 13px;
+  border: 1px solid #dfe5df;
+  border-radius: 9px;
+  outline: none;
+  background: #fafcfa;
+  font-size: 15px;
+}
+
+.garcom-campo-comanda input:focus,
+.garcom-busca:focus {
+  border-color: #39734b;
+}
+
+.garcom-campo-comanda button {
+  min-height: 47px;
+  border: none;
+  border-radius: 9px;
+  background: #39734b;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.garcom-campo-comanda button:disabled {
+  opacity: 0.6;
+}
+
+/* PAINÉIS */
+
+.garcom-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.garcom-painel-comandas,
+.garcom-catalogo,
+.garcom-resumo {
+  min-width: 0;
+  padding: 16px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.garcom-titulo-secao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.garcom-titulo-secao h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.garcom-titulo-secao > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 27px;
+  height: 27px;
+  padding: 0 7px;
+  border-radius: 20px;
+  background: #eaf3eb;
+  color: #39734b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* COMANDAS */
+
+.garcom-lista-comandas {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.garcom-comanda {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 65px;
+  padding: 12px;
+  border: 1px solid #e6eae6;
+  border-radius: 10px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.garcom-comanda.selecionada {
+  border: 2px solid #39734b;
+  background: #f0f7f1;
+}
+
+.garcom-comanda div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.garcom-comanda strong {
+  font-size: 14px;
+}
+
+.garcom-comanda small {
+  color: #888;
+  font-size: 12px;
+}
+
+.garcom-comanda > span {
+  color: #39734b;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* CATÁLOGO */
+
+.garcom-busca {
+  margin-bottom: 12px;
+}
+
+.garcom-categorias {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 13px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.garcom-categorias button {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid #e1e7e1;
+  border-radius: 20px;
+  background: #fff;
+  color: #555;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.garcom-categorias button.ativa {
+  border-color: #39734b;
+  background: #39734b;
+  color: white;
+}
+
+.garcom-dica {
+  margin: 5px 0 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #fff8e8;
+  color: #8a6825;
+  font-size: 12px;
+}
+
+.garcom-lista-produtos {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+.garcom-produto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 70px;
+  padding: 11px;
+  border: 1px solid #e7ebe7;
+  border-radius: 10px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.garcom-produto:active:not(:disabled) {
+  background: #edf6ee;
+}
+
+.garcom-produto:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.produto-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 39px;
+  height: 39px;
+  border-radius: 9px;
+  background: #f0f5ef;
+  font-size: 19px;
+}
+
+.produto-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.produto-info strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.produto-info small {
+  color: #888;
+  font-size: 11px;
+}
+
+.garcom-produto > strong {
+  color: #39734b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.produto-adicionar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+  background: #39734b;
+  color: white;
+  font-size: 20px;
+}
+
+/* RESUMO DO PEDIDO */
+
+.garcom-resumo {
+  margin-bottom: 20px;
+}
+
+.garcom-resumo-nome {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 15px;
+  padding: 12px;
+  border-radius: 9px;
+  background: #f0f6f0;
+}
+
+.garcom-resumo-nome strong {
+  font-size: 15px;
+}
+
+.garcom-resumo-nome small {
+  color: #56815e;
+  font-size: 12px;
+}
+
+.garcom-itens {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.garcom-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #edf0ed;
+}
+
+.garcom-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.garcom-item div strong {
+  font-size: 13px;
+}
+
+.garcom-item small {
+  color: #888;
+  font-size: 12px;
+}
+
+.garcom-item > strong {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.garcom-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e5eae5;
+}
+
+.garcom-total span {
+  color: #666;
+  font-size: 14px;
+}
+
+.garcom-total strong {
+  color: #39734b;
+  font-size: 19px;
+}
+
+/* ESTADO VAZIO */
+
+.garcom-vazio {
+  padding: 18px 10px;
+  color: #999;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (min-width: 650px) {
+  .garcom-container {
+    padding: 24px;
+  }
+
+  .garcom-campo-comanda {
+    flex-direction: row;
+  }
+
+  .garcom-campo-comanda input {
+    flex: 1;
+  }
+
+  .garcom-campo-comanda button {
+    padding: 0 20px;
+  }
+
+  .garcom-lista-produtos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ========================================
+   DESKTOP
+======================================== */
+
+@media (min-width: 1000px) {
+  .garcom-container {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 30px;
+  }
+
+  .garcom-header {
+    padding: 22px 25px;
+  }
+
+  .garcom-header h1 {
+    font-size: 25px;
+  }
+
+  .garcom-layout {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.8fr) minmax(350px, 1.5fr) minmax(260px, 0.9fr);
+    align-items: start;
+  }
+
+  .garcom-painel-comandas,
+  .garcom-catalogo,
+  .garcom-resumo {
+    padding: 20px;
+  }
+
+  .garcom-lista-produtos {
+    grid-template-columns: 1fr;
+  }
+
+  .garcom-resumo {
+    position: sticky;
+    top: 20px;
+  }
+}
