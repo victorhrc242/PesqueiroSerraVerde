@@ -398,13 +398,14 @@
   line-height: 1.5;
 }
 
+/* LAYOUT DOS PAINÉIS */
+
 .garcom-pedido-layout {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  align-items: stretch;
 }
-
-/* PAINÉIS */
 
 .garcom-catalogo,
 .garcom-resumo {
@@ -477,7 +478,26 @@
 .garcom-lista-produtos {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 9px;
+  gap: 10px;
+
+  max-height: 55vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  padding: 3px 6px 10px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #b7cbb9 #f1f5f1;
+}
+
+.garcom-lista-produtos::-webkit-scrollbar,
+.garcom-itens::-webkit-scrollbar {
+  width: 7px;
+}
+
+.garcom-lista-produtos::-webkit-scrollbar-thumb,
+.garcom-itens::-webkit-scrollbar-thumb {
+  background: #b7cbb9;
+  border-radius: 10px;
 }
 
 .garcom-produto {
@@ -485,17 +505,19 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 70px;
-  padding: 11px;
-  border: 1px solid #e7ebe7;
+  min-height: 76px;
+  padding: 12px;
+  border: 1px solid #e1e9e1;
   border-radius: 10px;
   background: #fff;
   text-align: left;
   cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
 }
 
 .garcom-produto:active:not(:disabled) {
   background: #edf6ee;
+  border-color: #39734b;
 }
 
 .garcom-produto:disabled {
@@ -508,11 +530,11 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 39px;
-  height: 39px;
+  width: 42px;
+  height: 42px;
   border-radius: 9px;
   background: #f0f5ef;
-  font-size: 19px;
+  font-size: 20px;
 }
 
 .produto-info {
@@ -525,18 +547,18 @@
 
 .produto-info strong {
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   text-overflow: ellipsis;
 }
 
 .produto-info small {
   color: #888;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .garcom-produto > strong {
   color: #39734b;
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -545,22 +567,48 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 29px;
-  height: 29px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
   background: #39734b;
   color: white;
-  font-size: 20px;
+  font-size: 21px;
 }
 
-/* RESUMO */
+/* ========================================
+   RESUMO DO PEDIDO
+======================================== */
+
+.garcom-resumo {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: sticky;
+  top: 10px;
+  z-index: 5;
+  max-height: 48vh;
+  overflow: hidden;
+  border: 1px solid #e5ece5;
+}
+
+.garcom-resumo .garcom-titulo-secao,
+.garcom-resumo-nome,
+.garcom-total,
+.garcom-finalizar,
+.garcom-aviso-rascunho {
+  flex-shrink: 0;
+}
+
+.garcom-resumo .garcom-titulo-secao {
+  margin-bottom: 10px;
+}
 
 .garcom-resumo-nome {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  margin-bottom: 15px;
-  padding: 12px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
   border-radius: 9px;
   background: #f0f6f0;
 }
@@ -577,15 +625,22 @@
 
 .garcom-itens {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 13px;
+  gap: 10px;
+  min-height: 45px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 6px 5px 0;
+  scrollbar-width: thin;
+  scrollbar-color: #b7cbb9 #f1f5f1;
 }
 
 .garcom-item {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid #edf0ed;
 }
 
@@ -651,8 +706,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 16px;
-  padding-top: 14px;
+  margin-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid #e5eae5;
 }
 
@@ -668,8 +723,8 @@
 
 .garcom-finalizar {
   width: 100%;
-  min-height: 49px;
-  margin-top: 18px;
+  min-height: 47px;
+  margin-top: 10px;
   border: none;
   border-radius: 9px;
   background: #39734b;
@@ -685,10 +740,10 @@
 }
 
 .garcom-aviso-rascunho {
-  margin: 10px 0 0;
+  margin: 7px 0 0;
   color: #888;
   font-size: 11px;
-  line-height: 1.5;
+  line-height: 1.4;
   text-align: center;
 }
 
@@ -729,6 +784,11 @@
 
   .garcom-lista-produtos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 58vh;
+  }
+
+  .garcom-resumo {
+    max-height: 42vh;
   }
 }
 
@@ -763,8 +823,9 @@
 
   .garcom-pedido-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.8fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.8fr);
     align-items: start;
+    gap: 20px;
   }
 
   .garcom-catalogo,
@@ -774,10 +835,15 @@
 
   .garcom-lista-produtos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: calc(100vh - 350px);
   }
 
   .garcom-resumo {
-    position: sticky;
     top: 20px;
+    max-height: calc(100vh - 40px);
+  }
+
+  .garcom-itens {
+    min-height: 100px;
   }
 }
