@@ -12,6 +12,9 @@ function Garcom() {
   const [produtos, setProdutos] = useState([])
   const [comandaSelecionada, setComandaSelecionada] = useState(null)
 
+  // Cada comanda mantém seu próprio pedido temporário.
+  const [rascunhos, setRascunhos] = useState({})
+
   const [nomeCliente, setNomeCliente] = useState('')
   const [busca, setBusca] = useState('')
   const [categoriaSelecionada, setCategoriaSelecionada] = useState('Todas')
@@ -24,6 +27,7 @@ function Garcom() {
   function mapearComanda(comanda) {
     return {
       id: comanda.id,
+      numero: comanda.numero,
       nome: comanda.nome_cliente || `Comanda ${comanda.numero}`,
       status: comanda.status,
       criadaEm: comanda.criada_em,
@@ -106,6 +110,10 @@ function Garcom() {
     comanda => String(comanda.id) === String(comandaSelecionada)
   )
 
+  const pedidoAtual = selecionada
+    ? rascunhos[String(selecionada.id)] || []
+    : []
+
   const categorias = [
     'Todas',
     ...new Set(produtos.map(produto => produto.categoria)),
@@ -123,6 +131,11 @@ function Garcom() {
     return correspondeBusca && correspondeCategoria
   })
 
+  const totalPedido = pedidoAtual.reduce(
+    (total, item) => total + item.preco * item.quantidade,
+    0
+  )
+
   function formatarMoeda(valor) {
     return Number(valor || 0).toLocaleString('pt-BR', {
       style: 'currency',
@@ -130,8 +143,22 @@ function Garcom() {
     })
   }
 
+  function abrirTelaPedido(comandaId) {
+    setComandaSelecionada(comandaId)
+    setBusca('')
+    setCategoriaSelecionada('Todas')
+    setErro('')
+    setMensagem('')
+  }
+
+  function voltarComandas() {
+    setComandaSelecionada(null)
+    setErro('')
+    setMensagem('')
+  }
+
   async function abrirComanda() {
-    if (!caixa) return
+    if (!caixa || salvando) return
 
     try {
       setSalvando(true)
@@ -149,11 +176,15 @@ function Garcom() {
 
       await carregarComandas(caixa.id)
 
+      setNomeCliente('')
+
       if (novaComanda?.id) {
-        setComandaSelecionada(novaComanda.id)
+        setRascunhos(anterior => ({
+          ...anterior,
+          [String(novaComanda.id)]: [],
+        }))
       }
 
-      setNomeCliente('')
       setMensagem('Comanda criada com sucesso!')
     } catch (error) {
       console.error(error)
@@ -163,47 +194,123 @@ function Garcom() {
     }
   }
 
-  async function adicionarProduto(produto) {
+  function adicionarProduto(produto) {
     if (!selecionada || salvando) return
+
+    const chave = String(selecionada.id)
+
+    setRascunhos(anterior => {
+      const pedido = anterior[chave] || []
+
+      const existente = pedido.find(
+        item => String(item.produtoId) === String(produto.id)
+      )
+
+      const atualizado = existente
+        ? pedido.map(item =>
+            String(item.produtoId) === String(produto.id)
+              ? { ...item, quantidade: item.quantidade + 1 }
+              : item
+          )
+        : [
+            ...pedido,
+            {
+              produtoId: produto.id,
+              nome: produto.nome,
+              categoria: produto.categoria,
+              preco: produto.preco,
+              quantidade: 1,
+            },
+          ]
+
+      return {
+        ...anterior,
+        [chave]: atualizado,
+      }
+    })
+
+    setErro('')
+    setMensagem('')
+  }
+
+  function alterarQuantidade(produtoId, variacao) {
+    if (!selecionada || salvando) return
+
+    const chave = String(selecionada.id)
+
+    setRascunhos(anterior => {
+      const pedido = anterior[chave] || []
+
+      const atualizado = pedido
+        .map(item =>
+          String(item.produtoId) === String(produtoId)
+            ? { ...item, quantidade: item.quantidade + variacao }
+            : item
+        )
+        .filter(item => item.quantidade > 0)
+
+      return {
+        ...anterior,
+        [chave]: atualizado,
+      }
+    })
+  }
+
+  async function finalizarPedido() {
+    if (!selecionada || pedidoAtual.length === 0 || salvando) return
+
+    const itensParaEnviar = [...pedidoAtual]
 
     try {
       setSalvando(true)
       setErro('')
       setMensagem('')
 
-      const itemExistente = selecionada.itens.find(
-        item => String(item.produtoId) === String(produto.id)
-      )
+      for (const item of itensParaEnviar) {
+        const existente = selecionada.itens.find(
+          produto =>
+            String(produto.produtoId) === String(item.produtoId)
+        )
 
-      if (itemExistente) {
-        await api.atualizarItem(
-          itemExistente.id,
-          itemExistente.quantidade + 1
-        )
-      } else {
-        await api.adicionarItem(
-          selecionada.id,
-          produto.id,
-          1
-        )
+        if (existente) {
+          await api.atualizarItem(
+            existente.id,
+            existente.quantidade + item.quantidade
+          )
+        } else {
+          await api.adicionarItem(
+            selecionada.id,
+            item.produtoId,
+            item.quantidade
+          )
+        }
+
+        // Retira do rascunho somente o item que foi enviado.
+        const chave = String(selecionada.id)
+
+        setRascunhos(anterior => ({
+          ...anterior,
+          [chave]: (anterior[chave] || []).filter(
+            produto =>
+              String(produto.produtoId) !== String(item.produtoId)
+          ),
+        }))
       }
 
       await carregarComandas(caixa.id)
-      setMensagem(`${produto.nome} adicionado à comanda!`)
+
+      setComandaSelecionada(null)
+      setMensagem('Pedido enviado para a comanda com sucesso!')
     } catch (error) {
       console.error(error)
-      setErro(error.message || 'Não foi possível adicionar o produto.')
+      setErro(
+        error.message ||
+        'Não foi possível enviar todo o pedido. Confira os itens restantes.'
+      )
     } finally {
       setSalvando(false)
     }
   }
-
-  const totalComanda = selecionada
-    ? selecionada.itens.reduce(
-        (total, item) => total + item.preco * item.quantidade,
-        0
-      )
-    : 0
 
   if (carregando) {
     return (
@@ -263,11 +370,23 @@ function Garcom() {
           </p>
           <button onClick={carregarDados}>Atualizar</button>
         </section>
-      ) : (
-        <>
+      ) : !selecionada ? (
+        // TELA 1: LISTA DE COMANDAS
+        <section className="garcom-tela-comandas">
+          <div className="garcom-introducao">
+            <div>
+              <h2>Comandas abertas</h2>
+              <p>Selecione uma comanda para iniciar um pedido.</p>
+            </div>
+
+            <span className="garcom-contador">
+              {comandasAbertas.length}
+            </span>
+          </div>
+
           <section className="garcom-nova-comanda">
             <div>
-              <h2>Nova comanda</h2>
+              <h3>Nova comanda</h3>
               <p>Informe o nome do cliente ou da mesa.</p>
             </div>
 
@@ -290,52 +409,90 @@ function Garcom() {
             </div>
           </section>
 
-          <section className="garcom-layout">
-            <aside className="garcom-painel-comandas">
-              <div className="garcom-titulo-secao">
-                <h2>Comandas abertas</h2>
-                <span>{comandasAbertas.length}</span>
-              </div>
+          {comandasAbertas.length === 0 ? (
+            <div className="garcom-sem-comandas">
+              <span>📋</span>
+              <h3>Nenhuma comanda aberta</h3>
+              <p>
+                Crie uma nova comanda para começar o atendimento.
+              </p>
+            </div>
+          ) : (
+            <div className="garcom-grade-comandas">
+              {comandasAbertas.map(comanda => {
+                const totalRegistrado = comanda.itens.reduce(
+                  (total, item) =>
+                    total + item.preco * item.quantidade,
+                  0
+                )
 
-              {comandasAbertas.length === 0 ? (
-                <p className="garcom-vazio">
-                  Nenhuma comanda aberta.
-                </p>
-              ) : (
-                <div className="garcom-lista-comandas">
-                  {comandasAbertas.map(comanda => (
-                    <button
-                      key={comanda.id}
-                      className={`garcom-comanda ${
-                        String(comandaSelecionada) === String(comanda.id)
-                          ? 'selecionada'
-                          : ''
-                      }`}
-                      onClick={() => setComandaSelecionada(comanda.id)}
-                    >
-                      <div>
-                        <strong>{comanda.nome}</strong>
-                        <small>{comanda.itens.length} tipos de produto</small>
-                      </div>
+                const pedidoPendente =
+                  rascunhos[String(comanda.id)] || []
 
-                      <span>
-                        {formatarMoeda(
-                          comanda.itens.reduce(
-                            (total, item) =>
-                              total + item.preco * item.quantidade,
-                            0
-                          )
-                        )}
+                const quantidadePendente = pedidoPendente.reduce(
+                  (total, item) => total + item.quantidade,
+                  0
+                )
+
+                return (
+                  <button
+                    type="button"
+                    key={comanda.id}
+                    className="garcom-card-comanda"
+                    onClick={() => abrirTelaPedido(comanda.id)}
+                  >
+                    <div className="garcom-card-topo">
+                      <span className="garcom-card-icone">📋</span>
+                      <span className="garcom-card-seta">›</span>
+                    </div>
+
+                    <strong>{comanda.nome}</strong>
+
+                    <small>
+                      {comanda.itens.length} tipos de produto registrados
+                    </small>
+
+                    <div className="garcom-card-rodape">
+                      <span>Na comanda</span>
+                      <strong>{formatarMoeda(totalRegistrado)}</strong>
+                    </div>
+
+                    {quantidadePendente > 0 && (
+                      <span className="garcom-pendente">
+                        {quantidadePendente} item(ns) aguardando envio
                       </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </aside>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </section>
+      ) : (
+        // TELA 2: MONTAGEM DO PEDIDO
+        <section className="garcom-tela-pedido">
+          <div className="garcom-pedido-cabecalho">
+            <button
+              type="button"
+              className="garcom-voltar"
+              onClick={voltarComandas}
+              disabled={salvando}
+            >
+              ← Voltar às comandas
+            </button>
 
+            <div>
+              <span className="garcom-marca">NOVO ATENDIMENTO</span>
+              <h2>{selecionada.nome}</h2>
+              <p>Adicione os produtos ao pedido do cliente.</p>
+            </div>
+          </div>
+
+          <div className="garcom-pedido-layout">
             <section className="garcom-catalogo">
               <div className="garcom-titulo-secao">
-                <h2>Produtos</h2>
+                <h3>Produtos</h3>
+                <span>{produtosFiltrados.length}</span>
               </div>
 
               <input
@@ -359,25 +516,22 @@ function Garcom() {
                 ))}
               </div>
 
-              {!selecionada && (
-                <p className="garcom-dica">
-                  Selecione uma comanda para adicionar produtos.
-                </p>
-              )}
-
               <div className="garcom-lista-produtos">
                 {produtosFiltrados.map(produto => (
                   <button
+                    type="button"
                     key={produto.id}
                     className="garcom-produto"
-                    disabled={!selecionada || salvando}
+                    disabled={salvando}
                     onClick={() => adicionarProduto(produto)}
                   >
                     <span className="produto-icone">🍽️</span>
+
                     <span className="produto-info">
                       <strong>{produto.nome}</strong>
                       <small>{produto.categoria}</small>
                     </span>
+
                     <strong>{formatarMoeda(produto.preco)}</strong>
                     <span className="produto-adicionar">+</span>
                   </button>
@@ -393,52 +547,85 @@ function Garcom() {
 
             <aside className="garcom-resumo">
               <div className="garcom-titulo-secao">
-                <h2>Pedido atual</h2>
+                <h3>Novo pedido</h3>
+                <span>{pedidoAtual.reduce(
+                  (total, item) => total + item.quantidade,
+                  0
+                )}</span>
               </div>
 
-              {!selecionada ? (
+              <div className="garcom-resumo-nome">
+                <strong>{selecionada.nome}</strong>
+                <small>Os itens só serão enviados ao finalizar.</small>
+              </div>
+
+              {pedidoAtual.length === 0 ? (
                 <p className="garcom-vazio">
-                  Selecione uma comanda para visualizar o pedido.
+                  Nenhum produto adicionado ainda.
+                  <br />
+                  Escolha os produtos ao lado.
                 </p>
               ) : (
-                <>
-                  <div className="garcom-resumo-nome">
-                    <strong>{selecionada.nome}</strong>
-                    <small>Comanda em aberto</small>
-                  </div>
+                <div className="garcom-itens">
+                  {pedidoAtual.map(item => (
+                    <div className="garcom-item" key={item.produtoId}>
+                      <div className="garcom-item-info">
+                        <strong>{item.nome}</strong>
+                        <small>
+                          {formatarMoeda(item.preco)} cada
+                        </small>
 
-                  {selecionada.itens.length === 0 ? (
-                    <p className="garcom-vazio">
-                      Ainda não há produtos nesta comanda.
-                    </p>
-                  ) : (
-                    <div className="garcom-itens">
-                      {selecionada.itens.map(item => (
-                        <div className="garcom-item" key={item.id}>
-                          <div>
-                            <strong>{item.nome}</strong>
-                            <small>
-                              {item.quantidade} x {formatarMoeda(item.preco)}
-                            </small>
-                          </div>
+                        <div className="garcom-controle-quantidade">
+                          <button
+                            type="button"
+                            onClick={() => alterarQuantidade(item.produtoId, -1)}
+                            disabled={salvando}
+                            aria-label={`Diminuir ${item.nome}`}
+                          >
+                            −
+                          </button>
 
-                          <strong>
-                            {formatarMoeda(item.preco * item.quantidade)}
-                          </strong>
+                          <strong>{item.quantidade}</strong>
+
+                          <button
+                            type="button"
+                            onClick={() => alterarQuantidade(item.produtoId, 1)}
+                            disabled={salvando}
+                            aria-label={`Aumentar ${item.nome}`}
+                          >
+                            +
+                          </button>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      </div>
 
-                  <div className="garcom-total">
-                    <span>Total parcial</span>
-                    <strong>{formatarMoeda(totalComanda)}</strong>
-                  </div>
-                </>
+                      <strong className="garcom-item-subtotal">
+                        {formatarMoeda(item.preco * item.quantidade)}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
               )}
+
+              <div className="garcom-total">
+                <span>Total do novo pedido</span>
+                <strong>{formatarMoeda(totalPedido)}</strong>
+              </div>
+
+              <button
+                type="button"
+                className="garcom-finalizar"
+                onClick={finalizarPedido}
+                disabled={salvando || pedidoAtual.length === 0}
+              >
+                {salvando ? 'Enviando pedido...' : '✓ Finalizar pedido'}
+              </button>
+
+              <p className="garcom-aviso-rascunho">
+                Ao finalizar, os produtos serão registrados na comanda.
+              </p>
             </aside>
-          </section>
-        </>
+          </div>
+        </section>
       )}
     </main>
   )

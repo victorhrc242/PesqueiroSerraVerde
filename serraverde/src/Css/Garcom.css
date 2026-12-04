@@ -25,7 +25,7 @@
   gap: 12px;
   margin-bottom: 22px;
   padding: 18px;
-  background: #ffffff;
+  background: #fff;
   border-radius: 14px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
@@ -133,17 +133,59 @@
   font-weight: 700;
 }
 
+/* ========================================
+   TELA DE COMANDAS
+======================================== */
+
+.garcom-tela-comandas {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.garcom-introducao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.garcom-introducao h2 {
+  margin: 0 0 5px;
+  font-size: 21px;
+}
+
+.garcom-introducao p {
+  margin: 0;
+  color: #888;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.garcom-contador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #e4f1e6;
+  color: #39734b;
+  font-size: 15px;
+  font-weight: 800;
+}
+
 /* NOVA COMANDA */
 
 .garcom-nova-comanda {
-  margin-bottom: 20px;
   padding: 17px;
   background: #fff;
   border-radius: 14px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-.garcom-nova-comanda h2 {
+.garcom-nova-comanda h3 {
   margin: 0 0 5px;
   font-size: 17px;
 }
@@ -191,21 +233,185 @@
   opacity: 0.6;
 }
 
-/* PAINÉIS */
+/* GRADE DE COMANDAS */
 
-.garcom-layout {
+.garcom-grade-comandas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.garcom-card-comanda {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-height: 150px;
+  padding: 17px;
+  border: 1px solid #e5eae5;
+  border-radius: 13px;
+  background: #fff;
+  color: #26352b;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.garcom-card-comanda:active {
+  border-color: #39734b;
+  background: #f4faf4;
+  transform: scale(0.99);
+}
+
+.garcom-card-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.garcom-card-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 10px;
+  background: #edf5ee;
+  font-size: 19px;
+}
+
+.garcom-card-seta {
+  color: #39734b;
+  font-size: 27px;
+  line-height: 1;
+}
+
+.garcom-card-comanda > strong {
+  overflow: hidden;
+  margin-bottom: 5px;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+
+.garcom-card-comanda > small {
+  color: #888;
+  font-size: 12px;
+}
+
+.garcom-card-rodape {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #edf0ed;
+}
+
+.garcom-card-rodape span {
+  color: #777;
+  font-size: 12px;
+}
+
+.garcom-card-rodape strong {
+  color: #39734b;
+  font-size: 14px;
+}
+
+.garcom-pendente {
+  margin-top: 10px;
+  padding: 8px;
+  border-radius: 7px;
+  background: #fff5df;
+  color: #8a6825;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.garcom-sem-comandas {
+  padding: 35px 20px;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.garcom-sem-comandas > span {
+  font-size: 35px;
+}
+
+.garcom-sem-comandas h3 {
+  margin: 12px 0 6px;
+}
+
+.garcom-sem-comandas p {
+  margin: 0;
+  color: #888;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ========================================
+   TELA DE PEDIDO
+======================================== */
+
+.garcom-tela-pedido {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.garcom-pedido-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  padding: 17px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.garcom-voltar {
+  align-self: flex-start;
+  min-height: 39px;
+  padding: 0 12px;
+  border: 1px solid #dfe8df;
+  border-radius: 8px;
+  background: #f6faf6;
+  color: #39734b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.garcom-voltar:disabled {
+  opacity: 0.6;
+}
+
+.garcom-pedido-cabecalho h2 {
+  margin: 6px 0;
+  font-size: 21px;
+}
+
+.garcom-pedido-cabecalho p {
+  margin: 0;
+  color: #888;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.garcom-pedido-layout {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.garcom-painel-comandas,
+/* PAINÉIS */
+
 .garcom-catalogo,
 .garcom-resumo {
   min-width: 0;
   padding: 16px;
-  background: #fff;
   border-radius: 14px;
+  background: #fff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
@@ -217,7 +423,7 @@
   margin-bottom: 15px;
 }
 
-.garcom-titulo-secao h2 {
+.garcom-titulo-secao h3 {
   margin: 0;
   font-size: 17px;
 }
@@ -234,57 +440,6 @@
   color: #39734b;
   font-size: 12px;
   font-weight: 700;
-}
-
-/* COMANDAS */
-
-.garcom-lista-comandas {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.garcom-comanda {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  min-height: 65px;
-  padding: 12px;
-  border: 1px solid #e6eae6;
-  border-radius: 10px;
-  background: #fff;
-  text-align: left;
-  cursor: pointer;
-}
-
-.garcom-comanda.selecionada {
-  border: 2px solid #39734b;
-  background: #f0f7f1;
-}
-
-.garcom-comanda div {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-
-.garcom-comanda strong {
-  font-size: 14px;
-}
-
-.garcom-comanda small {
-  color: #888;
-  font-size: 12px;
-}
-
-.garcom-comanda > span {
-  color: #39734b;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
 }
 
 /* CATÁLOGO */
@@ -317,15 +472,6 @@
   border-color: #39734b;
   background: #39734b;
   color: white;
-}
-
-.garcom-dica {
-  margin: 5px 0 12px;
-  padding: 10px;
-  border-radius: 8px;
-  background: #fff8e8;
-  color: #8a6825;
-  font-size: 12px;
 }
 
 .garcom-lista-produtos {
@@ -407,11 +553,7 @@
   font-size: 20px;
 }
 
-/* RESUMO DO PEDIDO */
-
-.garcom-resumo {
-  margin-bottom: 20px;
-}
+/* RESUMO */
 
 .garcom-resumo-nome {
   display: flex;
@@ -430,6 +572,7 @@
 .garcom-resumo-nome small {
   color: #56815e;
   font-size: 12px;
+  line-height: 1.5;
 }
 
 .garcom-itens {
@@ -446,26 +589,62 @@
   border-bottom: 1px solid #edf0ed;
 }
 
-.garcom-item div {
+.garcom-item-info {
   display: flex;
   flex-direction: column;
   gap: 5px;
   min-width: 0;
 }
 
-.garcom-item div strong {
+.garcom-item-info > strong {
   font-size: 13px;
 }
 
-.garcom-item small {
+.garcom-item-info > small {
   color: #888;
   font-size: 12px;
 }
 
-.garcom-item > strong {
+.garcom-item-subtotal {
+  align-self: flex-start;
   font-size: 13px;
   white-space: nowrap;
 }
+
+/* CONTROLE DE QUANTIDADE */
+
+.garcom-controle-quantidade {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 4px;
+}
+
+.garcom-controle-quantidade button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #dce7dc;
+  border-radius: 7px;
+  background: #f3f8f3;
+  color: #39734b;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.garcom-controle-quantidade button:disabled {
+  opacity: 0.5;
+}
+
+.garcom-controle-quantidade strong {
+  min-width: 15px;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* TOTAL E FINALIZAÇÃO */
 
 .garcom-total {
   display: flex;
@@ -479,12 +658,38 @@
 
 .garcom-total span {
   color: #666;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .garcom-total strong {
   color: #39734b;
   font-size: 19px;
+}
+
+.garcom-finalizar {
+  width: 100%;
+  min-height: 49px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 9px;
+  background: #39734b;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.garcom-finalizar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.garcom-aviso-rascunho {
+  margin: 10px 0 0;
+  color: #888;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
 }
 
 /* ESTADO VAZIO */
@@ -518,6 +723,10 @@
     padding: 0 20px;
   }
 
+  .garcom-grade-comandas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .garcom-lista-produtos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -542,20 +751,29 @@
     font-size: 25px;
   }
 
-  .garcom-layout {
+  .garcom-grade-comandas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .garcom-pedido-cabecalho {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .garcom-pedido-layout {
     display: grid;
-    grid-template-columns: minmax(220px, 0.8fr) minmax(350px, 1.5fr) minmax(260px, 0.9fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.8fr);
     align-items: start;
   }
 
-  .garcom-painel-comandas,
   .garcom-catalogo,
   .garcom-resumo {
     padding: 20px;
   }
 
   .garcom-lista-produtos {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .garcom-resumo {
