@@ -1,54 +1,12 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\victor\\Documents\\PesqueiroSerraVerde\\SerraVerdeAPI\\",
-  "Documents": [
-    {
-      "AbsoluteMoniker": "D:0:0:{FB4E60E3-E7F1-09CC-60EF-830D97758F8C}|SerraVerde\\SerraVerde.csproj|c:\\users\\victor\\documents\\pesqueiroserraverde\\serraverdeapi\\serraverde\\controllers\\relatorioscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FB4E60E3-E7F1-09CC-60EF-830D97758F8C}|SerraVerde\\SerraVerde.csproj|solutionrelative:serraverde\\controllers\\relatorioscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{938E76AD-570A-4D39-A8FC-F34272C07CA1}|SerraVerd\\SerraVerd.csproj|c:\\users\\victor\\documents\\pesqueiroserraverde\\serraverdeapi\\serraverd\\dtos\\class1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{938E76AD-570A-4D39-A8FC-F34272C07CA1}|SerraVerd\\SerraVerd.csproj|solutionrelative:serraverd\\dtos\\class1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    }
-  ],
+  "Documents": [],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
       "VerticalTabListWidth": 256,
-      "DocumentGroups": [
-        {
-          "DockedWidth": 200,
-          "SelectedChildIndex": 1,
-          "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "Class1.cs",
-              "DocumentMoniker": "C:\\Users\\victor\\Documents\\PesqueiroSerraVerde\\SerraVerdeAPI\\SerraVerd\\DTOS\\Class1.cs",
-              "RelativeDocumentMoniker": "SerraVerd\\DTOS\\Class1.cs",
-              "ToolTip": "C:\\Users\\victor\\Documents\\PesqueiroSerraVerde\\SerraVerdeAPI\\SerraVerd\\DTOS\\Class1.cs",
-              "RelativeToolTip": "SerraVerd\\DTOS\\Class1.cs",
-              "ViewState": "AgIAABYAAAAAAAAAAAAAACIAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-29T15:07:26.126Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "RelatoriosController.cs",
-              "DocumentMoniker": "C:\\Users\\victor\\Documents\\PesqueiroSerraVerde\\SerraVerdeAPI\\SerraVerde\\Controllers\\RelatoriosController.cs",
-              "RelativeDocumentMoniker": "SerraVerde\\Controllers\\RelatoriosController.cs",
-              "ToolTip": "C:\\Users\\victor\\Documents\\PesqueiroSerraVerde\\SerraVerdeAPI\\SerraVerde\\Controllers\\RelatoriosController.cs",
-              "RelativeToolTip": "SerraVerde\\Controllers\\RelatoriosController.cs",
-              "ViewState": "AgIAAEwAAAAAAAAAAAAAwF4AAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-29T15:06:40.097Z",
-              "EditorCaption": ""
-            }
-          ]
-        }
-      ]
+      "DocumentGroups": []
     }
   ]
 }
